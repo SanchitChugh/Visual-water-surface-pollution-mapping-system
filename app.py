@@ -312,17 +312,37 @@ h1, h2, h3 {
     border: none !important;
 }
 
-/* Clean Camera Input */
+/* Camera Input & Take Photo button clearly visible on mobile and laptop */
 [data-testid="stCameraInput"] {
     background-color: #101b2b !important;
-    border: 1px solid #263b50 !important;
+    border: 1px solid #2d465f !important;
     border-radius: 14px !important;
     padding: 10px !important;
 }
 
+[data-testid="stCameraInput"] label,
+[data-testid="stCameraInput"] label * {
+    color: #edf5fc !important;
+    opacity: 1 !important;
+}
+
 [data-testid="stCameraInput"] button,
-[data-testid="stCameraInput"] button * {
+[data-testid="stCameraInput"] button:hover,
+[data-testid="stCameraInput"] button:focus,
+[data-testid="stCameraInput"] button:active {
+    background-color: #15293f !important;
+    background-image: none !important;
     color: #ffffff !important;
+    border-top: 1px solid #365573 !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stCameraInput"] button *,
+[data-testid="stCameraInput"] button span,
+[data-testid="stCameraInput"] button p,
+[data-testid="stCameraInput"] button div {
+    color: #ffffff !important;
+    background: transparent !important;
     opacity: 1 !important;
 }
 
@@ -333,18 +353,24 @@ h1, h2, h3 {
     margin-bottom: 12px;
 }
 
-/* Clear, visible top tabs */
+/* Clear, visible tabs across both mobile and laptop */
 [data-testid="stTabs"] [data-baseweb="tab-list"] {
     gap: 8px;
     flex-wrap: wrap;
     border-bottom: 1px solid #263b50;
-    padding-bottom: 6px;
+    padding-bottom: 8px;
 }
 
-[data-testid="stTabs"] button[data-baseweb="tab"] {
-    background-color: #122134 !important;
-    color: #d6e6f5 !important;
-    border: 1px solid #2b435c !important;
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+    display: none !important;
+}
+
+[data-testid="stTabs"] [data-baseweb="tab"],
+[data-testid="stTabs"] button[role="tab"] {
+    background-color: #132336 !important;
+    background-image: none !important;
+    color: #edf5fc !important;
+    border: 1px solid #2e4863 !important;
     border-radius: 10px !important;
     font-weight: 700 !important;
     font-size: 14px !important;
@@ -352,20 +378,30 @@ h1, h2, h3 {
     opacity: 1 !important;
 }
 
-[data-testid="stTabs"] button[data-baseweb="tab"] * {
-    color: #d6e6f5 !important;
+[data-testid="stTabs"] [data-baseweb="tab"] *,
+[data-testid="stTabs"] button[role="tab"] *,
+[data-testid="stTabs"] [data-baseweb="tab"] p,
+[data-testid="stTabs"] [data-baseweb="tab"] span,
+[data-testid="stTabs"] [data-baseweb="tab"] div {
+    color: #edf5fc !important;
     background: transparent !important;
     border: none !important;
     opacity: 1 !important;
 }
 
-[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
+[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"],
+[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
     background-color: #42e6c3 !important;
+    background-image: none !important;
     color: #06131a !important;
     border: 1px solid #42e6c3 !important;
 }
 
-[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] * {
+[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] *,
+[data-testid="stTabs"] button[role="tab"][aria-selected="true"] *,
+[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] p,
+[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] span,
+[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] div {
     color: #06131a !important;
     font-weight: 800 !important;
 }
@@ -412,9 +448,10 @@ hr {
     .metric-value {
         font-size: 24px;
     }
-    [data-testid="stTabs"] button[data-baseweb="tab"] {
-        font-size: 12.5px !important;
-        padding: 7px 11px !important;
+    [data-testid="stTabs"] [data-baseweb="tab"],
+    [data-testid="stTabs"] button[role="tab"] {
+        font-size: 13px !important;
+        padding: 8px 12px !important;
     }
 }
 </style>
