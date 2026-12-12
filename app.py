@@ -290,6 +290,11 @@ PAGES = ["Overview", "Image Analysis", "Project Methodology"]
 if "nav_page" not in st.session_state:
     st.session_state["nav_page"] = "Overview"
 
+if st.session_state.get("pending_nav"):
+    next_page = st.session_state.pop("pending_nav")
+    if next_page in PAGES:
+        st.session_state["nav_page"] = next_page
+
 
 @st.cache_resource
 def load_model():
@@ -585,7 +590,7 @@ if page == "Overview":
         if st.button("Start a New Analysis", use_container_width=True):
             st.session_state["analysis_results"] = []
             st.session_state["analysis_report"] = None
-            st.session_state["nav_page"] = "Image Analysis"
+            st.session_state["pending_nav"] = "Image Analysis"
             st.rerun()
 
     else:
@@ -604,7 +609,7 @@ if page == "Overview":
         """, unsafe_allow_html=True)
 
         if st.button("Go to Image Analysis →", use_container_width=True):
-            st.session_state["nav_page"] = "Image Analysis"
+            st.session_state["pending_nav"] = "Image Analysis"
             st.rerun()
 
     st.markdown("""
