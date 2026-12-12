@@ -44,7 +44,7 @@ header[data-testid="stHeader"] {
 }
 
 .block-container {
-    padding-top: 1.8rem;
+    padding-top: 1.5rem;
     padding-bottom: 3rem;
     max-width: 1500px;
 }
@@ -55,7 +55,7 @@ h1, h2, h3, h4, p, label {
 
 h1, h2, h3 {
     color: #edf5fc;
-    letter-spacing: -0.7px;
+    letter-spacing: -0.5px;
 }
 
 [data-testid="stSidebar"] {
@@ -72,37 +72,38 @@ h1, h2, h3 {
 }
 
 .hero {
-    padding: 30px 32px;
+    padding: 28px 30px;
     border: 1px solid #244558;
-    border-radius: 24px;
+    border-radius: 22px;
     background: linear-gradient(115deg, #102b3a 0%, #112338 50%, #142039 100%);
-    margin-bottom: 24px;
+    margin-bottom: 22px;
     position: relative;
     overflow: hidden;
 }
 
 .eyebrow {
     text-transform: uppercase;
-    letter-spacing: 2px;
+    letter-spacing: 1.8px;
     color: #42e6c3;
     font-size: 11px;
     font-weight: 800;
-    margin-bottom: 13px;
+    margin-bottom: 11px;
 }
 
 .hero-title {
     font-family: 'Manrope', sans-serif;
-    font-size: clamp(28px, 3.2vw, 43px);
+    font-size: clamp(24px, 3.2vw, 42px);
     font-weight: 800;
-    line-height: 1.17;
+    line-height: 1.18;
     color: #f3f8ff;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
+    word-break: break-word;
 }
 
 .hero-desc {
     color: #a8bfd1;
-    font-size: 15px;
-    line-height: 1.7;
+    font-size: 14px;
+    line-height: 1.65;
     max-width: 730px;
 }
 
@@ -112,10 +113,10 @@ h1, h2, h3 {
     background: #123b39;
     color: #68f1cf;
     border-radius: 30px;
-    padding: 7px 12px;
+    padding: 6px 12px;
     font-size: 11px;
     font-weight: 700;
-    margin-top: 15px;
+    margin-top: 14px;
 }
 
 .section-kicker {
@@ -130,7 +131,7 @@ h1, h2, h3 {
 .section-heading {
     color: #eff6ff;
     font-family: 'Manrope', sans-serif;
-    font-size: 23px;
+    font-size: clamp(19px, 2.2vw, 24px);
     font-weight: 800;
     margin-bottom: 4px;
 }
@@ -138,29 +139,30 @@ h1, h2, h3 {
 .section-sub {
     color: #91a7bc;
     font-size: 13px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .metric-card {
     background: linear-gradient(145deg, #132337, #101a29);
     border: 1px solid #263b50;
     border-radius: 17px;
-    padding: 19px;
-    min-height: 130px;
+    padding: 18px;
+    min-height: 124px;
     margin-bottom: 10px;
 }
 
 .metric-label {
     color: #91a7bc;
-    font-size: 12px;
-    font-weight: 600;
-    margin-bottom: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
 }
 
 .metric-value {
     color: #f2f7ff;
     font-family: 'Manrope', sans-serif;
-    font-size: 30px;
+    font-size: 28px;
     font-weight: 800;
     line-height: 1.2;
 }
@@ -175,7 +177,7 @@ h1, h2, h3 {
     background: #101b2b;
     border: 1px solid #263b50;
     border-radius: 18px;
-    padding: 21px;
+    padding: 20px;
     margin-bottom: 16px;
 }
 
@@ -183,20 +185,20 @@ h1, h2, h3 {
     background: #102b31;
     border: 1px solid #20564f;
     border-radius: 12px;
-    padding: 15px 17px;
+    padding: 14px 16px;
     color: #b9ded8;
     font-size: 13px;
-    line-height: 1.7;
+    line-height: 1.65;
 }
 
 .warning-box {
     background: #30251a;
     border: 1px solid #60472a;
     border-radius: 12px;
-    padding: 14px 17px;
+    padding: 14px 16px;
     color: #f5d3a1;
     font-size: 13px;
-    line-height: 1.7;
+    line-height: 1.65;
 }
 
 .priority-pill {
@@ -205,9 +207,10 @@ h1, h2, h3 {
     color: #63f0cc;
     border: 1px solid #28645a;
     border-radius: 8px;
-    padding: 6px 10px;
+    padding: 5px 9px;
     font-weight: 800;
-    font-size: 12px;
+    font-size: 11px;
+    white-space: nowrap;
 }
 
 .stButton > button {
@@ -264,8 +267,20 @@ h1, h2, h3 {
     margin-bottom: 12px;
 }
 
+[data-testid="stTabs"] [data-baseweb="tab-list"] {
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
 [data-testid="stTabs"] button {
     font-weight: 700;
+    color: #9ab0c4;
+    font-size: 14px;
+    padding: 8px 14px;
+}
+
+[data-testid="stTabs"] button[aria-selected="true"] {
+    color: #edf5fc;
 }
 
 [data-testid="stDataFrame"] {
@@ -279,18 +294,42 @@ hr {
 
 .footer {
     border-top: 1px solid #203247;
-    padding-top: 20px;
-    margin-top: 38px;
+    padding-top: 18px;
+    margin-top: 34px;
     color: #7f95aa;
     font-size: 11px;
-    line-height: 1.8;
+    line-height: 1.75;
 }
 
-.small-label {
-    color: #91a7bc;
-    font-size: 12px;
+@media (max-width: 768px) {
+    .block-container {
+        padding-top: 1rem;
+        padding-left: 0.9rem;
+        padding-right: 0.9rem;
+        padding-bottom: 2.5rem;
+    }
+    .hero {
+        padding: 18px 18px;
+        border-radius: 16px;
+        margin-bottom: 16px;
+    }
+    .hero-desc {
+        font-size: 13px;
+        line-height: 1.55;
+    }
+    .metric-card {
+        min-height: 102px;
+        padding: 14px;
+        border-radius: 14px;
+    }
+    .metric-value {
+        font-size: 24px;
+    }
+    [data-testid="stTabs"] button {
+        font-size: 12.5px;
+        padding: 6px 10px;
+    }
 }
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -355,7 +394,7 @@ with st.sidebar:
     <div class="info-box">
         <b>Model:</b> YOLO<br>
         <b>Detection class:</b> Floater<br>
-        <b>Input mode:</b> Upload & On-Demand Camera
+        <b>Input mode:</b> Upload, Phone Cam & Webcam
     </div>
     """, unsafe_allow_html=True)
 
@@ -368,7 +407,7 @@ st.markdown("""
     <div class="eyebrow">ENVIRONMENTAL INTELLIGENCE · AI POWERED</div>
     <div class="hero-title">Visual Water Surface<br>Pollution Mapping System</div>
     <div class="hero-desc">
-        Turn water images or on-demand camera captures into actionable pollution insights.
+        Turn water images or camera captures into actionable pollution insights.
         Detect floating waste, identify visual hotspots, estimate surface
         coverage and rank locations for cleanup inspection.
     </div>
@@ -617,15 +656,15 @@ if page == "Overview":
 
     else:
         st.markdown("""
-        <div class="panel" style="padding:32px">
-            <div style="font-size:38px">🌊</div>
-            <div style="font-family:Manrope;font-size:24px;font-weight:800;margin-top:12px">
+        <div class="panel" style="padding:24px">
+            <div style="font-size:34px">🌊</div>
+            <div style="font-family:Manrope;font-size:22px;font-weight:800;margin-top:10px">
                 Your monitoring workspace is ready
             </div>
-            <div style="color:#91a7bc;line-height:1.8;margin-top:10px">
+            <div style="color:#91a7bc;line-height:1.75;margin-top:8px">
                 No analysis has been generated in this session yet.
-                Upload water images or capture photos using the camera
-                to start detecting floaters and generating visual pollution reports.
+                Upload water images or capture photos to start detecting floaters
+                and generating visual pollution reports.
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -648,29 +687,35 @@ elif page == "Image Analysis":
     <div class="section-kicker">WORKSPACE</div>
     <div class="section-heading">Upload or capture water imagery</div>
     <div class="section-sub">
-        Upload multiple files or capture 3–4+ photos into a batch and compare VSPI scores.
+        On iPhone/mobile, use Upload to pick or snap photos directly. On laptop/desktop, use Webcam Batch for multiple captures.
     </div>
     """, unsafe_allow_html=True)
 
     input_tab1, input_tab2 = st.tabs([
-        "📁 Upload Images",
-        "📷 Camera Batch"
+        "📁 Upload / Phone Cam",
+        "💻 Webcam Batch"
     ])
 
     uploaded_files = []
     camera_photo = None
 
     with input_tab1:
+        st.markdown("""
+        <div class="info-box" style="margin-bottom:12px">
+            <b>iPhone / Android tip:</b> Tap <b>Upload</b> below to open your phone camera (<b>Take Photo</b>) or <b>Photo Library</b> and select multiple images at once.
+        </div>
+        """, unsafe_allow_html=True)
+
         uploaded_files = st.file_uploader(
-            "Drop your images here or browse files",
+            "Choose or snap water photos",
             type=["jpg", "jpeg", "png", "webp"],
             accept_multiple_files=True,
-            help="Upload JPG, PNG, or WEBP images. Multiple images can be analysed together."
+            help="Select multiple JPG, PNG, or WEBP photos from your device or camera."
         ) or []
 
         if uploaded_files:
             st.markdown(
-                f'<div class="info-box">✓ {len(uploaded_files)} uploaded image(s) ready for analysis.</div>',
+                f'<div class="info-box">✓ {len(uploaded_files)} photo(s) ready for analysis.</div>',
                 unsafe_allow_html=True
             )
 
@@ -685,32 +730,32 @@ elif page == "Image Analysis":
                     )
 
             if len(uploaded_files) > 4:
-                st.caption(f"+ {len(uploaded_files) - 4} additional image(s)")
+                st.caption(f"+ {len(uploaded_files) - 4} additional photo(s)")
 
     with input_tab2:
         st.markdown("""
-        <div class="info-box" style="margin-bottom:14px">
-            <b>On-demand camera flow:</b><br>
-            1. Click <b>Turn On Camera</b> only when you are ready to capture photos.<br>
-            2. Click <b>➕ Add Photo to Batch</b> for each photo (3–4+ photos).<br>
-            3. Once you click <b>Run Pollution Analysis</b>, the camera automatically turns off.
+        <div class="info-box" style="margin-bottom:12px">
+            <b>Laptop / Desktop Webcam Batch:</b><br>
+            1. Tap <b>Turn On Webcam</b> when ready to capture.<br>
+            2. Click <b>➕ Add Photo to Batch</b> for each capture (3–4+ photos).<br>
+            3. Tap <b>Run Pollution Analysis</b> — the webcam turns off automatically once analysis starts.
         </div>
         """, unsafe_allow_html=True)
 
-        toggle_col1, toggle_col2 = st.columns([1, 1])
+        toggle_col1, toggle_col2 = st.columns(2)
         with toggle_col1:
             if not st.session_state["camera_active"]:
-                if st.button("📷 Turn On Camera", use_container_width=True):
+                if st.button("📷 Turn On Webcam", use_container_width=True):
                     st.session_state["camera_active"] = True
                     st.rerun()
             else:
-                if st.button("⏹️ Turn Off Camera", use_container_width=True):
+                if st.button("⏹️ Turn Off Webcam", use_container_width=True):
                     st.session_state["camera_active"] = False
                     st.rerun()
 
         with toggle_col2:
             if st.button(
-                "🗑️ Clear Camera Batch",
+                "🗑️ Clear Batch",
                 use_container_width=True,
                 disabled=len(st.session_state["camera_captures"]) == 0
             ):
@@ -718,13 +763,13 @@ elif page == "Image Analysis":
                 st.rerun()
 
         if st.session_state["camera_active"]:
-            cam_col1, cam_col2 = st.columns([1.4, 1])
+            cam_col1, cam_col2 = st.columns([1.3, 1])
 
             with cam_col1:
                 camera_photo = st.camera_input(
                     "Capture water surface photo",
                     key=f"cam_widget_{st.session_state['cam_counter']}",
-                    help="On mobile browsers, if live camera capture is blocked, use the Upload Images tab to pick photos directly from your phone camera."
+                    help="If live webcam capture does not snap on iPhone Safari, switch to the 'Upload / Phone Cam' tab."
                 )
 
                 if st.button(
@@ -735,7 +780,7 @@ elif page == "Image Analysis":
                     img_bytes = camera_photo.getvalue()
                     idx = len(st.session_state["camera_captures"]) + 1
                     st.session_state["camera_captures"].append({
-                        "name": f"camera_capture_{idx}_{int(time.time())}.jpg",
+                        "name": f"webcam_capture_{idx}_{int(time.time())}.jpg",
                         "bytes": img_bytes
                     })
                     st.session_state["cam_counter"] += 1
@@ -743,17 +788,17 @@ elif page == "Image Analysis":
 
             with cam_col2:
                 captured_list = st.session_state["camera_captures"]
-                st.markdown(f"**Queued Camera Photos ({len(captured_list)})**")
+                st.markdown(f"**Queued Photos ({len(captured_list)})**")
 
                 if not captured_list:
-                    st.caption("No camera photos queued yet. Capture a photo and click 'Add Photo to Batch'.")
+                    st.caption("No webcam photos queued yet.")
                 else:
                     grid_cols = st.columns(2)
                     for idx, item in enumerate(captured_list):
                         with grid_cols[idx % 2]:
                             st.image(
                                 item["bytes"],
-                                caption=f"#{idx + 1} · {item['name']}",
+                                caption=f"#{idx + 1}",
                                 use_container_width=True
                             )
                             if st.button(
@@ -764,10 +809,10 @@ elif page == "Image Analysis":
                                 st.session_state["camera_captures"].pop(idx)
                                 st.rerun()
         else:
-            st.caption("Camera is off. Turn it on only when capturing photos.")
+            st.caption("Webcam is off.")
 
         if not st.session_state["camera_active"] and st.session_state["camera_captures"]:
-            st.markdown(f"**Queued Camera Photos Ready ({len(st.session_state['camera_captures'])})**")
+            st.markdown(f"**Queued Webcam Photos Ready ({len(st.session_state['camera_captures'])})**")
             q_cols = st.columns(min(4, len(st.session_state["camera_captures"])))
             for idx, item in enumerate(st.session_state["camera_captures"][:4]):
                 with q_cols[idx]:
@@ -791,16 +836,16 @@ elif page == "Image Analysis":
             for item in st.session_state["camera_captures"]
         )
         if not already_added:
-            cam_name = f"camera_capture_{len(st.session_state['camera_captures']) + 1}_{int(time.time())}.jpg"
+            cam_name = f"webcam_capture_{len(st.session_state['camera_captures']) + 1}_{int(time.time())}.jpg"
             sources_to_process.append((io.BytesIO(current_bytes), cam_name))
 
     if sources_to_process:
         st.caption(
-            f"Total inputs queued for analysis: {len(sources_to_process)} "
-            f"({len(uploaded_files)} uploaded, {len(sources_to_process) - len(uploaded_files)} camera)"
+            f"Total photos queued: {len(sources_to_process)} "
+            f"({len(uploaded_files)} uploaded, {len(sources_to_process) - len(uploaded_files)} webcam)"
         )
     else:
-        st.caption("Select or upload images, or turn on camera to capture photos before running analysis.")
+        st.caption("Upload/select photos or turn on webcam to capture photos before running analysis.")
 
     analyse = st.button(
         "Run Pollution Analysis",
@@ -810,7 +855,6 @@ elif page == "Image Analysis":
     )
 
     if analyse and sources_to_process:
-        # Turn off camera after analysis starts so it stays off once done
         st.session_state["camera_active"] = False
         st.session_state["cam_counter"] += 1
 
@@ -860,7 +904,7 @@ elif page == "Image Analysis":
             st.session_state["analysis_report"] = report_df
 
             st.success(
-                f"Analysis complete: {len(reports)} image(s) processed. Camera is now off."
+                f"Analysis complete: {len(reports)} image(s) processed. Webcam is now off."
             )
 
     results_display = st.session_state.get("analysis_results", [])
