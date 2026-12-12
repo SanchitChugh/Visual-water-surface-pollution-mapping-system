@@ -1,4 +1,3 @@
-
 import streamlit as st
 from ultralytics import YOLO
 from PIL import Image
@@ -10,7 +9,7 @@ import os
 import time
 
 st.set_page_config(
-    page_title="AquaSense | Pollution Intelligence",
+    page_title="Visual Water Surface Pollution Mapping System",
     page_icon="🌊",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -286,6 +285,10 @@ hr {
 
 
 MODEL_PATH = "best_floater_model.pt"
+PAGES = ["Overview", "Image Analysis", "Project Methodology"]
+
+if "nav_page" not in st.session_state:
+    st.session_state["nav_page"] = "Overview"
 
 
 @st.cache_resource
@@ -297,7 +300,7 @@ with st.sidebar:
     st.markdown("""
     <div style="padding:12px 0 24px 0">
         <div style="font-size:12px;letter-spacing:2px;color:#42e6c3;font-weight:800">
-            AQUASENSE
+            POLLUTION MAPPING
         </div>
         <div style="font-family:Manrope;font-size:22px;font-weight:800;margin-top:5px">
             Pollution AI
@@ -311,7 +314,8 @@ with st.sidebar:
     st.markdown("---")
     page = st.radio(
         "NAVIGATION",
-        ["Overview", "Image Analysis", "Project Methodology"],
+        PAGES,
+        key="nav_page",
         label_visibility="visible"
     )
 
@@ -326,12 +330,12 @@ with st.sidebar:
     <div class="info-box">
         <b>Model:</b> YOLO<br>
         <b>Detection class:</b> Floater<br>
-        <b>Analysis:</b> Image-based
+        <b>Input mode:</b> Upload & Camera
     </div>
     """, unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
-    st.caption("AquaSense · Academic Project")
+    st.caption("Visual Water Surface Pollution Mapping System · Academic Project")
 
 
 st.markdown("""
@@ -339,11 +343,11 @@ st.markdown("""
     <div class="eyebrow">ENVIRONMENTAL INTELLIGENCE · AI POWERED</div>
     <div class="hero-title">Visual Water Surface<br>Pollution Mapping System</div>
     <div class="hero-desc">
-        Turn water images into actionable pollution insights.
+        Turn water images or live camera captures into actionable pollution insights.
         Detect floating waste, identify visual hotspots, estimate surface
         coverage and rank locations for cleanup inspection.
     </div>
-    <div class="hero-tag">● YOLO DETECTION &nbsp; · &nbsp; VISUAL POLLUTION ANALYSIS</div>
+    <div class="hero-tag">● YOLO DETECTION   ·   VISUAL POLLUTION ANALYSIS</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -362,12 +366,116 @@ except Exception as e:
     st.stop()
 
 
+def analyze_single_image(pil_image, filename, conf_threshold):
+    img = np.array(pil_image.convert("RGB"))
+    height, width = img.shape[:2]
+
+    result = model.predict(
+        img, conf=conf_threshold, verbose=False
+    )[0]
+
+    annotated = result.plot()
+    annotated = cv2.cvtColor(
+        annotated, cv2.COLOR_BGR2RGB
+    )
+
+    mask = np.zeros((height, width), dtype=np.uint8)
+    heat = np.zeros((height, width), dtype=np.float32)
+    confidences = []
+    count = 0
+
+    for box in result.boxes:
+        x1, y1, x2, y2 = map(
+            int, box.xyxy[0].tolist()
+        )
+
+        x1 = max(0, min(x1, width - 1))
+        x2 = max(0, min(x2, width))
+        y1 = max(0, min(y1, height - 1))
+        y2 = max(0, min(y2, height))
+
+        if x2 <= x1 or y2 <= y1:
+            continue
+
+        count += 1
+        score = float(box.conf[0])
+        confidences.append(score)
+        mask[y1:y2, x1:x2] = 1
+
+        cx = (x1 + x2) // 2
+        cy = (y1 + y2) // 2
+
+        cv2.circle(
+            heat,
+            (cx, cy),
+            max(10, min(height, width) // 20),
+            score,
+            -1
+        )
+
+    coverage = float(mask.mean() * 100)
+    mean_conf = (
+        float(np.mean(confidences) * 100)
+        if confidences else 0.0
+    )
+
+    count_score = min(count / 20, 1) * 30
+    coverage_score = min(coverage / 20, 1) * 50
+    confidence_score = (
+        (mean_conf / 100) * 20 if count else 0
+    )
+
+    vspi = round(
+        count_score + coverage_score + confidence_score, 2
+    )
+
+    if vspi >= 70:
+        severity = "High"
+    elif vspi >= 35:
+        severity = "Moderate"
+    else:
+        severity = "Low"
+
+    heat = cv2.GaussianBlur(
+        heat, (0, 0), sigmaX=15
+    )
+
+    if heat.max() > 0:
+        heat = heat / heat.max()
+
+    heatmap = plt.get_cmap("jet")(heat)[:, :, :3]
+    heatmap = (heatmap * 255).astype(np.uint8)
+
+    report_row = {
+        "Image": filename,
+        "Floaters": count,
+        "Approx Coverage (%)": round(coverage, 2),
+        "Mean Confidence (%)": round(mean_conf, 2),
+        "VSPI (/100)": vspi,
+        "Severity": severity
+    }
+
+    display_item = {
+        "image": img,
+        "annotated": annotated,
+        "heatmap": heatmap,
+        "filename": filename,
+        "count": count,
+        "coverage": coverage,
+        "mean_conf": mean_conf,
+        "vspi": vspi,
+        "severity": severity
+    }
+
+    return report_row, display_item
+
+
 if page == "Overview":
     st.markdown("""
     <div class="section-kicker">DASHBOARD</div>
     <div class="section-heading">Pollution intelligence at a glance</div>
     <div class="section-sub">
-        Start an image analysis to populate your monitoring dashboard.
+        Start an image or camera analysis to populate your monitoring dashboard.
     </div>
     """, unsafe_allow_html=True)
 
@@ -386,7 +494,7 @@ if page == "Overview":
         k1, k2, k3, k4 = st.columns(4)
 
         metrics = [
-            (k1, "IMAGES ANALYZED", total_images, "Uploaded in this batch"),
+            (k1, "IMAGES ANALYZED", total_images, "Processed in this batch"),
             (k2, "FLOATERS DETECTED", total_floaters, "Across all images"),
             (k3, "AVERAGE VSPI", f"{avg_vspi:.1f}", "Proposed score / 100"),
             (k4, "HIGH SEVERITY", high_count, "Images rated High")
@@ -468,7 +576,7 @@ if page == "Overview":
                     </div>
                     <div style="margin-top:8px;font-size:12px;color:#91a7bc">
                         VSPI: <b style="color:#42e6c3">{row['VSPI (/100)']:.2f}</b>
-                        &nbsp; · &nbsp; {row['Severity']} severity
+                          ·   {row['Severity']} severity
                     </div>
                 </div>
                 """, unsafe_allow_html=True)
@@ -477,6 +585,7 @@ if page == "Overview":
         if st.button("Start a New Analysis", use_container_width=True):
             st.session_state["analysis_results"] = []
             st.session_state["analysis_report"] = None
+            st.session_state["nav_page"] = "Image Analysis"
             st.rerun()
 
     else:
@@ -488,19 +597,19 @@ if page == "Overview":
             </div>
             <div style="color:#91a7bc;line-height:1.8;margin-top:10px">
                 No analysis has been generated in this session yet.
-                Upload water images to start detecting floaters and
-                generating visual pollution reports.
+                Upload water images or capture a photo from your laptop camera
+                to start detecting floaters and generating visual pollution reports.
             </div>
         </div>
         """, unsafe_allow_html=True)
 
         if st.button("Go to Image Analysis →", use_container_width=True):
-            st.session_state["go_to_analysis"] = True
+            st.session_state["nav_page"] = "Image Analysis"
             st.rerun()
 
     st.markdown("""
     <div class="footer">
-        AQUASENSE · VISUAL WATER SURFACE POLLUTION MAPPING<br>
+        VISUAL WATER SURFACE POLLUTION MAPPING SYSTEM<br>
         Results depend on model predictions and image quality.
         VSPI is a proposed project-specific score, not an officially validated index.
     </div>
@@ -510,160 +619,102 @@ if page == "Overview":
 elif page == "Image Analysis":
     st.markdown("""
     <div class="section-kicker">WORKSPACE</div>
-    <div class="section-heading">Upload & analyse water imagery</div>
+    <div class="section-heading">Upload or capture water imagery</div>
     <div class="section-sub">
-        Process multiple images in one batch and compare their pollution scores.
+        Upload images or take a photo using your laptop camera to detect floating waste and compare VSPI scores.
     </div>
     """, unsafe_allow_html=True)
 
-    uploaded_files = st.file_uploader(
-        "Drop your images here or browse files",
-        type=["jpg", "jpeg", "png"],
-        accept_multiple_files=True,
-        help="Upload JPG or PNG images. Multiple images can be analysed together."
-    )
+    input_tab1, input_tab2 = st.tabs([
+        "📁 Upload Images",
+        "📷 Laptop Camera"
+    ])
 
-    if uploaded_files:
-        st.markdown(
-            f'<div class="info-box">✓ {len(uploaded_files)} image(s) ready for analysis.</div>',
-            unsafe_allow_html=True
+    uploaded_files = []
+    camera_photo = None
+
+    with input_tab1:
+        uploaded_files = st.file_uploader(
+            "Drop your images here or browse files",
+            type=["jpg", "jpeg", "png"],
+            accept_multiple_files=True,
+            help="Upload JPG or PNG images. Multiple images can be analysed together."
+        ) or []
+
+        if uploaded_files:
+            st.markdown(
+                f'<div class="info-box">✓ {len(uploaded_files)} uploaded image(s) ready for analysis.</div>',
+                unsafe_allow_html=True
+            )
+
+            preview_cols = st.columns(min(4, len(uploaded_files)))
+
+            for i, file in enumerate(uploaded_files[:4]):
+                with preview_cols[i]:
+                    st.image(
+                        file,
+                        caption=file.name,
+                        use_container_width=True
+                    )
+
+            if len(uploaded_files) > 4:
+                st.caption(f"+ {len(uploaded_files) - 4} additional image(s)")
+
+    with input_tab2:
+        st.markdown("""
+        <div class="info-box" style="margin-bottom:14px">
+            Allow browser camera access to capture a water-surface photo from your laptop camera,
+            then click <b>Run Pollution Analysis</b> below.
+        </div>
+        """, unsafe_allow_html=True)
+
+        camera_photo = st.camera_input(
+            "Take a photo of the water surface",
+            help="Uses your device/laptop camera through the browser."
         )
 
-        preview_cols = st.columns(min(4, len(uploaded_files)))
+    sources_to_process = []
+    for f in uploaded_files:
+        sources_to_process.append((f, f.name))
 
-        for i, file in enumerate(uploaded_files[:4]):
-            with preview_cols[i]:
-                st.image(
-                    file,
-                    caption=file.name,
-                    use_container_width=True
-                )
+    if camera_photo is not None:
+        cam_name = f"camera_capture_{int(time.time())}.jpg"
+        sources_to_process.append((camera_photo, cam_name))
 
-        if len(uploaded_files) > 4:
-            st.caption(f"+ {len(uploaded_files) - 4} additional image(s)")
+    if sources_to_process:
+        st.caption(
+            f"Total inputs queued: {len(sources_to_process)} "
+            f"({len(uploaded_files)} uploaded, {1 if camera_photo is not None else 0} camera)"
+        )
 
     analyse = st.button(
         "Run Pollution Analysis",
         type="primary",
         use_container_width=True,
-        disabled=not uploaded_files
+        disabled=len(sources_to_process) == 0
     )
 
-    if analyse and uploaded_files:
+    if analyse and sources_to_process:
         reports = []
         results_display = []
         progress = st.progress(0, text="Preparing image analysis...")
 
-        for index, file in enumerate(uploaded_files):
+        for index, (src, fname) in enumerate(sources_to_process):
             try:
-                image = Image.open(file).convert("RGB")
-                img = np.array(image)
-                height, width = img.shape[:2]
-
-                result = model.predict(
-                    img, conf=confidence, verbose=False
-                )[0]
-
-                annotated = result.plot()
-                annotated = cv2.cvtColor(
-                    annotated, cv2.COLOR_BGR2RGB
+                pil_img = Image.open(src).convert("RGB")
+                report_row, display_item = analyze_single_image(
+                    pil_img, fname, confidence
                 )
-
-                mask = np.zeros((height, width), dtype=np.uint8)
-                heat = np.zeros((height, width), dtype=np.float32)
-                confidences = []
-                count = 0
-
-                for box in result.boxes:
-                    x1, y1, x2, y2 = map(
-                        int, box.xyxy[0].tolist()
-                    )
-
-                    x1 = max(0, min(x1, width - 1))
-                    x2 = max(0, min(x2, width))
-                    y1 = max(0, min(y1, height - 1))
-                    y2 = max(0, min(y2, height))
-
-                    if x2 <= x1 or y2 <= y1:
-                        continue
-
-                    count += 1
-                    score = float(box.conf[0])
-                    confidences.append(score)
-                    mask[y1:y2, x1:x2] = 1
-
-                    cx = (x1 + x2) // 2
-                    cy = (y1 + y2) // 2
-
-                    cv2.circle(
-                        heat,
-                        (cx, cy),
-                        max(10, min(height, width) // 20),
-                        score,
-                        -1
-                    )
-
-                coverage = float(mask.mean() * 100)
-                mean_conf = (
-                    float(np.mean(confidences) * 100)
-                    if confidences else 0
-                )
-
-                count_score = min(count / 20, 1) * 30
-                coverage_score = min(coverage / 20, 1) * 50
-                confidence_score = (
-                    (mean_conf / 100) * 20 if count else 0
-                )
-
-                vspi = round(
-                    count_score + coverage_score + confidence_score, 2
-                )
-
-                if vspi >= 70:
-                    severity = "High"
-                elif vspi >= 35:
-                    severity = "Moderate"
-                else:
-                    severity = "Low"
-
-                heat = cv2.GaussianBlur(
-                    heat, (0, 0), sigmaX=15
-                )
-
-                if heat.max() > 0:
-                    heat = heat / heat.max()
-
-                heatmap = plt.get_cmap("jet")(heat)[:, :, :3]
-                heatmap = (heatmap * 255).astype(np.uint8)
-
-                reports.append({
-                    "Image": file.name,
-                    "Floaters": count,
-                    "Approx Coverage (%)": round(coverage, 2),
-                    "Mean Confidence (%)": round(mean_conf, 2),
-                    "VSPI (/100)": vspi,
-                    "Severity": severity
-                })
-
-                results_display.append({
-                    "image": img,
-                    "annotated": annotated,
-                    "heatmap": heatmap,
-                    "filename": file.name,
-                    "count": count,
-                    "coverage": coverage,
-                    "mean_conf": mean_conf,
-                    "vspi": vspi,
-                    "severity": severity
-                })
+                reports.append(report_row)
+                results_display.append(display_item)
 
                 progress.progress(
-                    (index + 1) / len(uploaded_files),
-                    text=f"Analysing image {index + 1} of {len(uploaded_files)}..."
+                    (index + 1) / len(sources_to_process),
+                    text=f"Analysing image {index + 1} of {len(sources_to_process)}..."
                 )
 
             except Exception as e:
-                st.warning(f"Could not analyse {file.name}: {e}")
+                st.warning(f"Could not analyse {fname}: {e}")
 
         progress.empty()
 
@@ -897,7 +948,7 @@ elif page == "Image Analysis":
 
     st.markdown("""
     <div class="footer">
-        AQUASENSE · IMAGE-BASED POLLUTION MONITORING<br>
+        VISUAL WATER SURFACE POLLUTION MAPPING SYSTEM · IMAGE & CAMERA MONITORING<br>
         AI predictions can miss objects or produce false detections.
         Review the annotated image before making cleanup decisions.
     </div>
@@ -914,7 +965,7 @@ elif page == "Project Methodology":
     """, unsafe_allow_html=True)
 
     steps = [
-        ("01", "Image acquisition", "Upload one or more water-surface images."),
+        ("01", "Image acquisition", "Upload one or more water-surface images or capture directly from camera."),
         ("02", "YOLO detection", "The trained model predicts objects belonging to the floater class."),
         ("03", "Coverage estimation", "Detected bounding boxes are combined to estimate image-pixel coverage."),
         ("04", "Hotspot visualization", "Detection locations and confidence values are used to create a visual heatmap."),
@@ -956,6 +1007,6 @@ elif page == "Project Methodology":
 
     st.markdown("""
     <div class="footer">
-        AQUASENSE · PROJECT METHODOLOGY & LIMITATIONS
+        VISUAL WATER SURFACE POLLUTION MAPPING SYSTEM · METHODOLOGY & LIMITATIONS
     </div>
     """, unsafe_allow_html=True)
