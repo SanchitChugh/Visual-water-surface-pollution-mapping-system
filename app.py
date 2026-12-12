@@ -213,44 +213,71 @@ h1, h2, h3 {
     white-space: nowrap;
 }
 
-.stButton > button {
-    background: linear-gradient(100deg, #42e6c3, #61d8ed);
-    color: #071820;
-    border: none;
-    border-radius: 11px;
-    min-height: 46px;
-    font-weight: 800;
-    transition: all 0.2s ease;
+/* Simple, solid, high-contrast buttons with always-visible text */
+.stButton > button,
+.stButton > button:hover,
+.stButton > button:focus,
+.stButton > button:active {
+    background-color: #42e6c3 !important;
+    background-image: none !important;
+    color: #06131a !important;
+    border: 1px solid #42e6c3 !important;
+    border-radius: 10px !important;
+    min-height: 46px !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+    box-shadow: none !important;
+    transform: none !important;
 }
 
-.stButton > button:hover:not(:disabled) {
-    background: #7df6db;
-    color: #071820;
-    border: none;
-    transform: translateY(-1px);
+.stButton > button *,
+.stButton > button:hover *,
+.stButton > button:focus *,
+.stButton > button:active * {
+    color: #06131a !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
 }
 
 .stButton > button:disabled,
-.stButton > button[disabled] {
-    background: #162638;
-    color: #8ea6bc;
-    border: 1px solid #293e54;
-    opacity: 1;
-    cursor: not-allowed;
-    transform: none;
+.stButton > button[disabled],
+.stButton > button:disabled:hover,
+.stButton > button[disabled]:hover {
+    background-color: #162638 !important;
+    background-image: none !important;
+    color: #c2d4e4 !important;
+    border: 1px solid #30475e !important;
+    opacity: 1 !important;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+    transform: none !important;
 }
 
-.stDownloadButton > button {
-    background: #14273a;
-    color: #dff8f4;
-    border: 1px solid #326052;
-    border-radius: 10px;
-    font-weight: 700;
+.stButton > button:disabled *,
+.stButton > button[disabled] *,
+.stButton > button:disabled:hover *,
+.stButton > button[disabled]:hover * {
+    color: #c2d4e4 !important;
+    opacity: 1 !important;
 }
 
-.stDownloadButton > button:hover {
-    border-color: #42e6c3;
-    color: #42e6c3;
+.stDownloadButton > button,
+.stDownloadButton > button:hover,
+.stDownloadButton > button:focus,
+.stDownloadButton > button:active {
+    background-color: #15283c !important;
+    background-image: none !important;
+    color: #edf5fc !important;
+    border: 1px solid #35675a !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+}
+
+.stDownloadButton > button *,
+.stDownloadButton > button:hover * {
+    color: #edf5fc !important;
+    opacity: 1 !important;
 }
 
 [data-testid="stFileUploader"] {
@@ -267,20 +294,39 @@ h1, h2, h3 {
     margin-bottom: 12px;
 }
 
+/* Clear, high-contrast tabs across laptop and iPhone */
 [data-testid="stTabs"] [data-baseweb="tab-list"] {
     gap: 8px;
     flex-wrap: wrap;
+    border-bottom: 1px solid #263b50;
+    padding-bottom: 6px;
 }
 
-[data-testid="stTabs"] button {
-    font-weight: 700;
-    color: #9ab0c4;
-    font-size: 14px;
-    padding: 8px 14px;
+[data-testid="stTabs"] button[data-baseweb="tab"] {
+    background-color: #122134 !important;
+    color: #c8daea !important;
+    border: 1px solid #283e54 !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    font-size: 14px !important;
+    padding: 8px 14px !important;
+    opacity: 1 !important;
 }
 
-[data-testid="stTabs"] button[aria-selected="true"] {
-    color: #edf5fc;
+[data-testid="stTabs"] button[data-baseweb="tab"] * {
+    color: #c8daea !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
+    background-color: #42e6c3 !important;
+    color: #06131a !important;
+    border: 1px solid #42e6c3 !important;
+}
+
+[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] * {
+    color: #06131a !important;
+    font-weight: 800 !important;
 }
 
 [data-testid="stDataFrame"] {
@@ -325,9 +371,9 @@ hr {
     .metric-value {
         font-size: 24px;
     }
-    [data-testid="stTabs"] button {
-        font-size: 12.5px;
-        padding: 6px 10px;
+    [data-testid="stTabs"] button[data-baseweb="tab"] {
+        font-size: 12.5px !important;
+        padding: 7px 11px !important;
     }
 }
 </style>
@@ -692,8 +738,8 @@ elif page == "Image Analysis":
     """, unsafe_allow_html=True)
 
     input_tab1, input_tab2 = st.tabs([
-        "📁 Upload / Phone Cam",
-        "💻 Webcam Batch"
+        "Upload / Phone Cam",
+        "Webcam Batch"
     ])
 
     uploaded_files = []
@@ -737,7 +783,7 @@ elif page == "Image Analysis":
         <div class="info-box" style="margin-bottom:12px">
             <b>Laptop / Desktop Webcam Batch:</b><br>
             1. Tap <b>Turn On Webcam</b> when ready to capture.<br>
-            2. Click <b>➕ Add Photo to Batch</b> for each capture (3–4+ photos).<br>
+            2. Click <b>Add Photo to Batch</b> for each capture (3–4+ photos).<br>
             3. Tap <b>Run Pollution Analysis</b> — the webcam turns off automatically once analysis starts.
         </div>
         """, unsafe_allow_html=True)
@@ -745,17 +791,17 @@ elif page == "Image Analysis":
         toggle_col1, toggle_col2 = st.columns(2)
         with toggle_col1:
             if not st.session_state["camera_active"]:
-                if st.button("📷 Turn On Webcam", use_container_width=True):
+                if st.button("Turn On Webcam", use_container_width=True):
                     st.session_state["camera_active"] = True
                     st.rerun()
             else:
-                if st.button("⏹️ Turn Off Webcam", use_container_width=True):
+                if st.button("Turn Off Webcam", use_container_width=True):
                     st.session_state["camera_active"] = False
                     st.rerun()
 
         with toggle_col2:
             if st.button(
-                "🗑️ Clear Batch",
+                "Clear Batch",
                 use_container_width=True,
                 disabled=len(st.session_state["camera_captures"]) == 0
             ):
@@ -773,7 +819,7 @@ elif page == "Image Analysis":
                 )
 
                 if st.button(
-                    "➕ Add Photo to Batch",
+                    "Add Photo to Batch",
                     use_container_width=True,
                     disabled=camera_photo is None
                 ):
