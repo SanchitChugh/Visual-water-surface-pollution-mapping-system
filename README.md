@@ -24,22 +24,24 @@ Visible surface pollution poses a direct threat to rivers, lakes, and urban wate
 
 📸 Sample Outputs & Dashboard Results
 
-Note for GitHub Setup: Upload your logo and 3 dashboard screenshots inside an assets/ folder in your repository (assets/logo.png, assets/assessment_summary.png, assets/cleanup_order.png, assets/pollution_insights.png) so they render automatically below.
-
 1. Pollution Assessment Summary & Detection Gallery
 
 Batch inference overview displaying Images Processed (3), Total Floaters Detected (32), Average VSPI (53.3), and Highest VSPI (76.6), ranked automatically by cleanup priority.
+<img width="1024" height="590" alt="image" src="https://github.com/user-attachments/assets/55021214-9d9e-43d5-9ab0-2318a798d547" />
 
 2. Automated Cleanup Inspection Order & CSV Export
 
 Quantitative breakdown per image with floater count, approximate surface coverage, mean confidence, VSPI (/100), severity tier, and downloadable CSV Report.
+<img width="1258" height="482" alt="image" src="https://github.com/user-attachments/assets/b1070bdd-01e6-4f83-99e6-0ac905f6ad57" />
+
 
 3. Visual Pollution Insights (VSPI Comparison & Severity Distribution)
 
 Comparative horizontal bar chart of VSPI by image alongside overall batch Severity Distribution (33% High, 67% Moderate).
+<img width="1312" height="670" alt="image" src="https://github.com/user-attachments/assets/76f91acd-6078-4117-8905-30042b856f79" />
+
 
 ⚙️ End-to-End System Architecture & Pipeline
-
 
 <img width="1344" height="756" alt="image" src="https://github.com/user-attachments/assets/c097d5b8-f936-4787-ad50-8894164fc996" />
 
