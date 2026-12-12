@@ -213,7 +213,7 @@ h1, h2, h3 {
     white-space: nowrap;
 }
 
-/* Simple, solid, high-contrast buttons with always-visible text */
+/* Simple, solid buttons with always-visible text (no light/dark flip) */
 .stButton > button,
 .stButton > button:hover,
 .stButton > button:focus,
@@ -235,6 +235,8 @@ h1, h2, h3 {
 .stButton > button:focus *,
 .stButton > button:active * {
     color: #06131a !important;
+    background: transparent !important;
+    border: none !important;
     font-weight: 800 !important;
     opacity: 1 !important;
 }
@@ -258,6 +260,8 @@ h1, h2, h3 {
 .stButton > button:disabled:hover *,
 .stButton > button[disabled]:hover * {
     color: #c2d4e4 !important;
+    background: transparent !important;
+    border: none !important;
     opacity: 1 !important;
 }
 
@@ -277,10 +281,12 @@ h1, h2, h3 {
 .stDownloadButton > button *,
 .stDownloadButton > button:hover * {
     color: #edf5fc !important;
+    background: transparent !important;
+    border: none !important;
     opacity: 1 !important;
 }
 
-/* High-contrast File Uploader (Upload button + file limits text) */
+/* Clean File Uploader */
 [data-testid="stFileUploader"] {
     background-color: #101b2b !important;
     border: 1px dashed #3f7888 !important;
@@ -291,27 +297,22 @@ h1, h2, h3 {
 [data-testid="stFileUploader"] section {
     background-color: #132236 !important;
     border-color: #2f4861 !important;
-    color: #edf5fc !important;
 }
 
-[data-testid="stFileUploader"] section *,
-[data-testid="stFileUploader"] label,
-[data-testid="stFileUploader"] small,
-[data-testid="stFileUploader"] span,
-[data-testid="stFileUploader"] div {
-    color: #e6f1fa !important;
-    opacity: 1 !important;
-}
-
-[data-testid="stFileUploader"] button,
-[data-testid="stFileUploader"] button * {
+[data-testid="stFileUploader"] button {
     background-color: #1b314a !important;
     color: #ffffff !important;
-    border: 1px solid #42e6c3 !important;
-    opacity: 1 !important;
+    border: 1px solid #3c5c7a !important;
+    border-radius: 8px !important;
 }
 
-/* High-contrast Camera Input (Take Photo / Clear photo bar) */
+[data-testid="stFileUploader"] button * {
+    color: #ffffff !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+/* Clean Camera Input */
 [data-testid="stCameraInput"] {
     background-color: #101b2b !important;
     border: 1px solid #263b50 !important;
@@ -319,18 +320,10 @@ h1, h2, h3 {
     padding: 10px !important;
 }
 
-[data-testid="stCameraInput"] label,
-[data-testid="stCameraInput"] span,
-[data-testid="stCameraInput"] div,
 [data-testid="stCameraInput"] button,
 [data-testid="stCameraInput"] button * {
     color: #ffffff !important;
     opacity: 1 !important;
-}
-
-[data-testid="stCameraInput"] button {
-    background-color: #13263a !important;
-    border-top: 1px solid #2d465f !important;
 }
 
 [data-testid="stExpander"] {
@@ -340,7 +333,7 @@ h1, h2, h3 {
     margin-bottom: 12px;
 }
 
-/* Clear, high-contrast tabs across laptop and iPhone */
+/* Clear, visible top tabs */
 [data-testid="stTabs"] [data-baseweb="tab-list"] {
     gap: 8px;
     flex-wrap: wrap;
@@ -350,8 +343,8 @@ h1, h2, h3 {
 
 [data-testid="stTabs"] button[data-baseweb="tab"] {
     background-color: #122134 !important;
-    color: #c8daea !important;
-    border: 1px solid #283e54 !important;
+    color: #d6e6f5 !important;
+    border: 1px solid #2b435c !important;
     border-radius: 10px !important;
     font-weight: 700 !important;
     font-size: 14px !important;
@@ -360,7 +353,9 @@ h1, h2, h3 {
 }
 
 [data-testid="stTabs"] button[data-baseweb="tab"] * {
-    color: #c8daea !important;
+    color: #d6e6f5 !important;
+    background: transparent !important;
+    border: none !important;
     opacity: 1 !important;
 }
 
