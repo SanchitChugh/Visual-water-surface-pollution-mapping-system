@@ -27,7 +27,7 @@ Visible surface pollution poses a direct threat to rivers, lakes, and urban wate
 1. Pollution Assessment Summary & Detection Gallery
 
 Batch inference overview displaying Images Processed (3), Total Floaters Detected (32), Average VSPI (53.3), and Highest VSPI (76.6), ranked automatically by cleanup priority.
-<img width="1024" height="590" alt="image" src="https://github.com/user-attachments/assets/55021214-9d9e-43d5-9ab0-2318a798d547" />
+<img width="800" height="400" alt="image" src="https://github.com/user-attachments/assets/55021214-9d9e-43d5-9ab0-2318a798d547" />
 
 2. Automated Cleanup Inspection Order & CSV Export
 
@@ -58,7 +58,9 @@ Comparative horizontal bar chart of VSPI by image alongside overall batch Severi
 
 6. Insights & Analytics: Generates comparative VSPI bar plots and severity distribution charts.
 
-7.VSPI & Priority Ranking: Computes a 0–100 Visual Surface Pollution Index, assigns severity (Low / Moderate / High), and ranks images into a Cleanup Inspection Order with 1-click CSV Report download.
+7. VSPI & Priority Ranking: Computes a 0–100 Visual Surface Pollution Index, assigns severity (Low / Moderate / High), and ranks
+   images into a Cleanup Inspection Order with 1-click CSV Report download.
+
 
 📂 Repository Structure
 
@@ -71,6 +73,7 @@ Visual-water-surface-pollution-mapping-system/
 └── README.md                # Project documentation
 
 
+
 🛠️ Tech Stack
 
 Deep Learning & Computer Vision: Ultralytics YOLO, PyTorch, OpenCV (opencv-python-headless), Pillow
@@ -78,6 +81,8 @@ Deep Learning & Computer Vision: Ultralytics YOLO, PyTorch, OpenCV (opencv-pytho
 Data Processing & Visualization: NumPy, Pandas, Matplotlib
 
 Frontend & Cloud Deployment: Streamlit Community Cloud
+
+
 
 🚀 Run Locally
 
