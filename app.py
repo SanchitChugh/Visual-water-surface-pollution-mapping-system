@@ -186,7 +186,7 @@ h1, h2, h3 {
     border: 1px solid #20564f;
     border-radius: 12px;
     padding: 14px 16px;
-    color: #b9ded8;
+    color: #d6efe9;
     font-size: 13px;
     line-height: 1.65;
 }
@@ -280,11 +280,57 @@ h1, h2, h3 {
     opacity: 1 !important;
 }
 
+/* High-contrast File Uploader (Upload button + file limits text) */
 [data-testid="stFileUploader"] {
-    background: #101b2b;
-    border: 1px dashed #3d7180;
-    border-radius: 15px;
-    padding: 12px;
+    background-color: #101b2b !important;
+    border: 1px dashed #3f7888 !important;
+    border-radius: 15px !important;
+    padding: 14px !important;
+}
+
+[data-testid="stFileUploader"] section {
+    background-color: #132236 !important;
+    border-color: #2f4861 !important;
+    color: #edf5fc !important;
+}
+
+[data-testid="stFileUploader"] section *,
+[data-testid="stFileUploader"] label,
+[data-testid="stFileUploader"] small,
+[data-testid="stFileUploader"] span,
+[data-testid="stFileUploader"] div {
+    color: #e6f1fa !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stFileUploader"] button,
+[data-testid="stFileUploader"] button * {
+    background-color: #1b314a !important;
+    color: #ffffff !important;
+    border: 1px solid #42e6c3 !important;
+    opacity: 1 !important;
+}
+
+/* High-contrast Camera Input (Take Photo / Clear photo bar) */
+[data-testid="stCameraInput"] {
+    background-color: #101b2b !important;
+    border: 1px solid #263b50 !important;
+    border-radius: 14px !important;
+    padding: 10px !important;
+}
+
+[data-testid="stCameraInput"] label,
+[data-testid="stCameraInput"] span,
+[data-testid="stCameraInput"] div,
+[data-testid="stCameraInput"] button,
+[data-testid="stCameraInput"] button * {
+    color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stCameraInput"] button {
+    background-color: #13263a !important;
+    border-top: 1px solid #2d465f !important;
 }
 
 [data-testid="stExpander"] {
@@ -733,7 +779,7 @@ elif page == "Image Analysis":
     <div class="section-kicker">WORKSPACE</div>
     <div class="section-heading">Upload or capture water imagery</div>
     <div class="section-sub">
-        On iPhone/mobile, use Upload to pick or snap photos directly. On laptop/desktop, use Webcam Batch for multiple captures.
+        On iPhone/mobile, use Upload / Phone Cam. On laptop/desktop, use Webcam Batch for multiple captures.
     </div>
     """, unsafe_allow_html=True)
 
@@ -748,7 +794,7 @@ elif page == "Image Analysis":
     with input_tab1:
         st.markdown("""
         <div class="info-box" style="margin-bottom:12px">
-            <b>iPhone / Android tip:</b> Tap <b>Upload</b> below to open your phone camera (<b>Take Photo</b>) or <b>Photo Library</b> and select multiple images at once.
+            <b>iPhone / Android:</b> Tap <b>Upload</b> below to open your phone camera (<b>Take Photo</b>) or <b>Photo Library</b> and select multiple images at once.
         </div>
         """, unsafe_allow_html=True)
 
@@ -815,7 +861,7 @@ elif page == "Image Analysis":
                 camera_photo = st.camera_input(
                     "Capture water surface photo",
                     key=f"cam_widget_{st.session_state['cam_counter']}",
-                    help="If live webcam capture does not snap on iPhone Safari, switch to the 'Upload / Phone Cam' tab."
+                    help="On iPhone, use 'Upload / Phone Cam' if live webcam capture does not snap."
                 )
 
                 if st.button(
