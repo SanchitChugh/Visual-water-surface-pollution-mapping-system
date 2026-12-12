@@ -35,7 +35,7 @@ Batch inference overview displaying Images Processed (3), Total Floaters Detecte
 
 Quantitative breakdown per image with floater count, approximate surface coverage, mean confidence, VSPI (/100), severity tier, and downloadable CSV Report.
 
-<img width="641" height="376" alt="image" src="https://github.com/user-attachments/assets/b1070bdd-01e6-4f83-99e6-0ac905f6ad57" />
+<img width="800" height="376" alt="image" src="https://github.com/user-attachments/assets/b1070bdd-01e6-4f83-99e6-0ac905f6ad57" />
 
 
 3. Visual Pollution Insights (VSPI Comparison & Severity Distribution)
