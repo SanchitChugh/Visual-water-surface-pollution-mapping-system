@@ -1164,3 +1164,112 @@ elif page == "Image Analysis":
                     ax.text(
                         0.5, 0.5, "No data",
                         ha="center", va="center", color="white"
+                    )
+
+                plt.tight_layout()
+                st.pyplot(fig)
+                plt.close(fig)
+
+            st.markdown("""
+            <div class="warning-box">
+                <b>Interpretation note:</b> These scores and severity
+                categories are based on the current proposed VSPI formula.
+                They should not be interpreted as laboratory water quality
+                measurements or as a validated environmental standard.
+            </div>
+            """, unsafe_allow_html=True)
+
+        with tab3:
+            st.markdown("#### Cleanup inspection order")
+            st.caption(
+                "Priority 1 is the image with the highest VSPI in this batch."
+            )
+
+            st.dataframe(
+                report_df,
+                use_container_width=True,
+                hide_index=True
+            )
+
+            st.download_button(
+                "↓  Download CSV Report",
+                data=report_df.to_csv(index=False).encode("utf-8"),
+                file_name="pollution_analysis_report.csv",
+                mime="text/csv",
+                use_container_width=True
+            )
+
+        st.markdown("""
+        <div class="info-box">
+            <b>How to read the report</b><br>
+            VSPI ranks images using the project's current scoring formula.
+            Cleanup priority is relative to the images in this batch.
+            Bounding-box coverage is approximate and does not measure
+            calibrated physical surface area.
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("""
+    <div class="footer">
+        VISUAL WATER SURFACE POLLUTION MAPPING SYSTEM · IMAGE & CAMERA MONITORING<br>
+        AI predictions can miss objects or produce false detections.
+        Review the annotated image before making cleanup decisions.
+    </div>
+    """, unsafe_allow_html=True)
+
+
+elif page == "Project Methodology":
+    st.markdown("""
+    <div class="section-kicker">ABOUT THE SYSTEM</div>
+    <div class="section-heading">From image to pollution insight</div>
+    <div class="section-sub">
+        A visual assessment pipeline for identifying potential floating waste.
+    </div>
+    """, unsafe_allow_html=True)
+
+    steps = [
+        ("01", "Image acquisition", "Upload multiple water-surface images or capture a batch on demand."),
+        ("02", "YOLO detection", "The trained model predicts objects belonging to the floater class."),
+        ("03", "Coverage estimation", "Detected bounding boxes are combined to estimate image-pixel coverage."),
+        ("04", "Hotspot visualization", "Detection locations and confidence values are used to create a visual heatmap."),
+        ("05", "VSPI calculation", "The proposed formula combines floater count, coverage and mean detection confidence."),
+        ("06", "Cleanup ranking", "Images are ranked from highest VSPI to lowest within the batch.")
+    ]
+
+    for number, title, description in steps:
+        st.markdown(f"""
+        <div class="panel" style="display:flex;gap:18px;align-items:flex-start">
+            <div style="font-size:22px;font-weight:800;color:#42e6c3;min-width:38px">
+                {number}
+            </div>
+            <div>
+                <div style="font-size:16px;font-weight:800;color:#edf5fc">{title}</div>
+                <div style="font-size:13px;line-height:1.7;color:#91a7bc;margin-top:5px">
+                    {description}
+                </div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("### Important limitations")
+
+    st.markdown("""
+    <div class="warning-box">
+        <b>One-class detection:</b> The current model detects floaters; it does
+        not independently classify plastic, algae, oil or foam.<br><br>
+        <b>VSPI:</b> The score is a proposed project-specific index. Its
+        formula and thresholds require validation against labelled reference
+        data before scientific or operational use.<br><br>
+        <b>Coverage:</b> Bounding boxes approximate image coverage and may
+        overestimate occupied pixels. They cannot provide physical area
+        without suitable calibration.<br><br>
+        <b>Heatmap:</b> The heatmap highlights predicted detections; it is
+        not a geospatial pollution map.
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("""
+    <div class="footer">
+        VISUAL WATER SURFACE POLLUTION MAPPING SYSTEM · METHODOLOGY & LIMITATIONS
+    </div>
+    """, unsafe_allow_html=True)
