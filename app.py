@@ -213,32 +213,6 @@ h1, h2, h3 {
     white-space: nowrap;
 }
 
-/* Horizontal mode switcher (replaces st.tabs for reliable mobile & desktop visibility) */
-.mode-switch [data-testid="stRadio"] > div {
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.mode-switch [data-testid="stRadio"] label {
-    background-color: #132336;
-    color: #edf5fc;
-    border: 1px solid #2e4863;
-    border-radius: 10px;
-    padding: 9px 16px;
-    font-weight: 700;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.mode-switch [data-testid="stRadio"] label:has(input:checked) {
-    background-color: #42e6c3;
-    color: #06131a;
-    border: 1px solid #42e6c3;
-    font-weight: 800;
-}
-
 /* Simple, solid buttons with always-visible text (no light/dark flip) */
 .stButton > button,
 .stButton > button:hover,
@@ -379,6 +353,46 @@ h1, h2, h3 {
     margin-bottom: 12px;
 }
 
+/* Clean tabs with theme accent underline (no red default, no box clutter) */
+[data-testid="stTabs"] [data-baseweb="tab-list"] {
+    gap: 20px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #263b50;
+}
+
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+    background-color: #42e6c3 !important;
+    height: 2.5px !important;
+}
+
+[data-testid="stTabs"] button[data-baseweb="tab"] {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    padding: 10px 4px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stTabs"] button[data-baseweb="tab"],
+[data-testid="stTabs"] button[data-baseweb="tab"] *,
+[data-testid="stTabs"] button[data-baseweb="tab"] p,
+[data-testid="stTabs"] button[data-baseweb="tab"] span,
+[data-testid="stTabs"] button[data-baseweb="tab"] div {
+    color: #9ab0c4 !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"],
+[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] *,
+[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] p,
+[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] span,
+[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] div {
+    color: #42e6c3 !important;
+    font-weight: 800 !important;
+}
+
 [data-testid="stDataFrame"] {
     border: 1px solid #263b50;
     border-radius: 12px;
@@ -421,9 +435,12 @@ hr {
     .metric-value {
         font-size: 24px;
     }
-    .mode-switch [data-testid="stRadio"] label {
-        font-size: 13px;
-        padding: 8px 12px;
+    [data-testid="stTabs"] [data-baseweb="tab-list"] {
+        gap: 14px;
+    }
+    [data-testid="stTabs"] button[data-baseweb="tab"] {
+        font-size: 13px !important;
+        padding: 9px 2px !important;
     }
 }
 </style>
@@ -787,19 +804,15 @@ elif page == "Image Analysis":
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="mode-switch">', unsafe_allow_html=True)
-    input_mode = st.radio(
-        "Input mode",
-        ["Upload / Phone Cam", "Webcam Batch"],
-        horizontal=True,
-        label_visibility="collapsed"
-    )
-    st.markdown('</div>', unsafe_allow_html=True)
+    tab_upload, tab_webcam = st.tabs([
+        "📁 Upload / Phone Cam",
+        "📷 Webcam Batch"
+    ])
 
     uploaded_files = []
     camera_photo = None
 
-    if input_mode == "Upload / Phone Cam":
+    with tab_upload:
         st.markdown("""
         <div class="info-box" style="margin-bottom:12px">
             <b>iPhone / Android:</b> Tap <b>Upload</b> below to open your phone camera (<b>Take Photo</b>) or <b>Photo Library</b> and select multiple images at once.
@@ -832,7 +845,7 @@ elif page == "Image Analysis":
             if len(uploaded_files) > 4:
                 st.caption(f"+ {len(uploaded_files) - 4} additional photo(s)")
 
-    else:
+    with tab_webcam:
         st.markdown("""
         <div class="info-box" style="margin-bottom:12px">
             <b>Laptop / Desktop Webcam Batch:</b><br>
