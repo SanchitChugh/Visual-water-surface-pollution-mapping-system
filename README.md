@@ -27,7 +27,8 @@ Visible surface pollution poses a direct threat to rivers, lakes, and urban wate
 1. Pollution Assessment Summary & Detection Gallery
 
 Batch inference overview displaying Images Processed (3), Total Floaters Detected (32), Average VSPI (53.3), and Highest VSPI (76.6), ranked automatically by cleanup priority.
-<img width="800" height="400" alt="image" src="https://github.com/user-attachments/assets/55021214-9d9e-43d5-9ab0-2318a798d547" />
+<img width="641" height="376" alt="image" src="https://github.com/user-attachments/assets/e8aae363-9e4e-44da-a243-eee0a8651112" />
+
 
 2. Automated Cleanup Inspection Order & CSV Export
 
