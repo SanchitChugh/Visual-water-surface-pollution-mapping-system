@@ -213,6 +213,32 @@ h1, h2, h3 {
     white-space: nowrap;
 }
 
+/* Horizontal mode switcher (replaces st.tabs for reliable mobile & desktop visibility) */
+.mode-switch [data-testid="stRadio"] > div {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.mode-switch [data-testid="stRadio"] label {
+    background-color: #132336;
+    color: #edf5fc;
+    border: 1px solid #2e4863;
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.mode-switch [data-testid="stRadio"] label:has(input:checked) {
+    background-color: #42e6c3;
+    color: #06131a;
+    border: 1px solid #42e6c3;
+    font-weight: 800;
+}
+
 /* Simple, solid buttons with always-visible text (no light/dark flip) */
 .stButton > button,
 .stButton > button:hover,
@@ -353,59 +379,6 @@ h1, h2, h3 {
     margin-bottom: 12px;
 }
 
-/* Clear, visible tabs across both mobile and laptop */
-[data-testid="stTabs"] [data-baseweb="tab-list"] {
-    gap: 8px;
-    flex-wrap: wrap;
-    border-bottom: 1px solid #263b50;
-    padding-bottom: 8px;
-}
-
-[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
-    display: none !important;
-}
-
-[data-testid="stTabs"] [data-baseweb="tab"],
-[data-testid="stTabs"] button[role="tab"] {
-    background-color: #132336 !important;
-    background-image: none !important;
-    color: #edf5fc !important;
-    border: 1px solid #2e4863 !important;
-    border-radius: 10px !important;
-    font-weight: 700 !important;
-    font-size: 14px !important;
-    padding: 8px 14px !important;
-    opacity: 1 !important;
-}
-
-[data-testid="stTabs"] [data-baseweb="tab"] *,
-[data-testid="stTabs"] button[role="tab"] *,
-[data-testid="stTabs"] [data-baseweb="tab"] p,
-[data-testid="stTabs"] [data-baseweb="tab"] span,
-[data-testid="stTabs"] [data-baseweb="tab"] div {
-    color: #edf5fc !important;
-    background: transparent !important;
-    border: none !important;
-    opacity: 1 !important;
-}
-
-[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"],
-[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
-    background-color: #42e6c3 !important;
-    background-image: none !important;
-    color: #06131a !important;
-    border: 1px solid #42e6c3 !important;
-}
-
-[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] *,
-[data-testid="stTabs"] button[role="tab"][aria-selected="true"] *,
-[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] p,
-[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] span,
-[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] div {
-    color: #06131a !important;
-    font-weight: 800 !important;
-}
-
 [data-testid="stDataFrame"] {
     border: 1px solid #263b50;
     border-radius: 12px;
@@ -448,10 +421,9 @@ hr {
     .metric-value {
         font-size: 24px;
     }
-    [data-testid="stTabs"] [data-baseweb="tab"],
-    [data-testid="stTabs"] button[role="tab"] {
-        font-size: 13px !important;
-        padding: 8px 12px !important;
+    .mode-switch [data-testid="stRadio"] label {
+        font-size: 13px;
+        padding: 8px 12px;
     }
 }
 </style>
@@ -815,15 +787,19 @@ elif page == "Image Analysis":
     </div>
     """, unsafe_allow_html=True)
 
-    input_tab1, input_tab2 = st.tabs([
-        "Upload / Phone Cam",
-        "Webcam Batch"
-    ])
+    st.markdown('<div class="mode-switch">', unsafe_allow_html=True)
+    input_mode = st.radio(
+        "Input mode",
+        ["Upload / Phone Cam", "Webcam Batch"],
+        horizontal=True,
+        label_visibility="collapsed"
+    )
+    st.markdown('</div>', unsafe_allow_html=True)
 
     uploaded_files = []
     camera_photo = None
 
-    with input_tab1:
+    if input_mode == "Upload / Phone Cam":
         st.markdown("""
         <div class="info-box" style="margin-bottom:12px">
             <b>iPhone / Android:</b> Tap <b>Upload</b> below to open your phone camera (<b>Take Photo</b>) or <b>Photo Library</b> and select multiple images at once.
@@ -856,7 +832,7 @@ elif page == "Image Analysis":
             if len(uploaded_files) > 4:
                 st.caption(f"+ {len(uploaded_files) - 4} additional photo(s)")
 
-    with input_tab2:
+    else:
         st.markdown("""
         <div class="info-box" style="margin-bottom:12px">
             <b>Laptop / Desktop Webcam Batch:</b><br>
@@ -1188,112 +1164,3 @@ elif page == "Image Analysis":
                     ax.text(
                         0.5, 0.5, "No data",
                         ha="center", va="center", color="white"
-                    )
-
-                plt.tight_layout()
-                st.pyplot(fig)
-                plt.close(fig)
-
-            st.markdown("""
-            <div class="warning-box">
-                <b>Interpretation note:</b> These scores and severity
-                categories are based on the current proposed VSPI formula.
-                They should not be interpreted as laboratory water quality
-                measurements or as a validated environmental standard.
-            </div>
-            """, unsafe_allow_html=True)
-
-        with tab3:
-            st.markdown("#### Cleanup inspection order")
-            st.caption(
-                "Priority 1 is the image with the highest VSPI in this batch."
-            )
-
-            st.dataframe(
-                report_df,
-                use_container_width=True,
-                hide_index=True
-            )
-
-            st.download_button(
-                "↓  Download CSV Report",
-                data=report_df.to_csv(index=False).encode("utf-8"),
-                file_name="pollution_analysis_report.csv",
-                mime="text/csv",
-                use_container_width=True
-            )
-
-        st.markdown("""
-        <div class="info-box">
-            <b>How to read the report</b><br>
-            VSPI ranks images using the project's current scoring formula.
-            Cleanup priority is relative to the images in this batch.
-            Bounding-box coverage is approximate and does not measure
-            calibrated physical surface area.
-        </div>
-        """, unsafe_allow_html=True)
-
-    st.markdown("""
-    <div class="footer">
-        VISUAL WATER SURFACE POLLUTION MAPPING SYSTEM · IMAGE & CAMERA MONITORING<br>
-        AI predictions can miss objects or produce false detections.
-        Review the annotated image before making cleanup decisions.
-    </div>
-    """, unsafe_allow_html=True)
-
-
-elif page == "Project Methodology":
-    st.markdown("""
-    <div class="section-kicker">ABOUT THE SYSTEM</div>
-    <div class="section-heading">From image to pollution insight</div>
-    <div class="section-sub">
-        A visual assessment pipeline for identifying potential floating waste.
-    </div>
-    """, unsafe_allow_html=True)
-
-    steps = [
-        ("01", "Image acquisition", "Upload multiple water-surface images or capture a batch on demand."),
-        ("02", "YOLO detection", "The trained model predicts objects belonging to the floater class."),
-        ("03", "Coverage estimation", "Detected bounding boxes are combined to estimate image-pixel coverage."),
-        ("04", "Hotspot visualization", "Detection locations and confidence values are used to create a visual heatmap."),
-        ("05", "VSPI calculation", "The proposed formula combines floater count, coverage and mean detection confidence."),
-        ("06", "Cleanup ranking", "Images are ranked from highest VSPI to lowest within the batch.")
-    ]
-
-    for number, title, description in steps:
-        st.markdown(f"""
-        <div class="panel" style="display:flex;gap:18px;align-items:flex-start">
-            <div style="font-size:22px;font-weight:800;color:#42e6c3;min-width:38px">
-                {number}
-            </div>
-            <div>
-                <div style="font-size:16px;font-weight:800;color:#edf5fc">{title}</div>
-                <div style="font-size:13px;line-height:1.7;color:#91a7bc;margin-top:5px">
-                    {description}
-                </div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-
-    st.markdown("### Important limitations")
-
-    st.markdown("""
-    <div class="warning-box">
-        <b>One-class detection:</b> The current model detects floaters; it does
-        not independently classify plastic, algae, oil or foam.<br><br>
-        <b>VSPI:</b> The score is a proposed project-specific index. Its
-        formula and thresholds require validation against labelled reference
-        data before scientific or operational use.<br><br>
-        <b>Coverage:</b> Bounding boxes approximate image coverage and may
-        overestimate occupied pixels. They cannot provide physical area
-        without suitable calibration.<br><br>
-        <b>Heatmap:</b> The heatmap highlights predicted detections; it is
-        not a geospatial pollution map.
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown("""
-    <div class="footer">
-        VISUAL WATER SURFACE POLLUTION MAPPING SYSTEM · METHODOLOGY & LIMITATIONS
-    </div>
-    """, unsafe_allow_html=True)
