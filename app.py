@@ -220,11 +220,21 @@ h1, h2, h3 {
     transition: all 0.2s ease;
 }
 
-.stButton > button:hover {
+.stButton > button:hover:not(:disabled) {
     background: #7df6db;
     color: #071820;
     border: none;
     transform: translateY(-1px);
+}
+
+.stButton > button:disabled,
+.stButton > button[disabled] {
+    background: #162638;
+    color: #8ea6bc;
+    border: 1px solid #293e54;
+    opacity: 1;
+    cursor: not-allowed;
+    transform: none;
 }
 
 .stDownloadButton > button {
@@ -297,6 +307,9 @@ if "camera_captures" not in st.session_state:
 if "cam_counter" not in st.session_state:
     st.session_state["cam_counter"] = 0
 
+if "camera_active" not in st.session_state:
+    st.session_state["camera_active"] = False
+
 if st.session_state.get("pending_nav"):
     next_page = st.session_state.pop("pending_nav")
     if next_page in PAGES:
@@ -342,7 +355,7 @@ with st.sidebar:
     <div class="info-box">
         <b>Model:</b> YOLO<br>
         <b>Detection class:</b> Floater<br>
-        <b>Input mode:</b> Multi-Upload & Camera Batch
+        <b>Input mode:</b> Upload & On-Demand Camera
     </div>
     """, unsafe_allow_html=True)
 
@@ -355,7 +368,7 @@ st.markdown("""
     <div class="eyebrow">ENVIRONMENTAL INTELLIGENCE · AI POWERED</div>
     <div class="hero-title">Visual Water Surface<br>Pollution Mapping System</div>
     <div class="hero-desc">
-        Turn water images or multiple live camera captures into actionable pollution insights.
+        Turn water images or on-demand camera captures into actionable pollution insights.
         Detect floating waste, identify visual hotspots, estimate surface
         coverage and rank locations for cleanup inspection.
     </div>
@@ -598,6 +611,7 @@ if page == "Overview":
             st.session_state["analysis_results"] = []
             st.session_state["analysis_report"] = None
             st.session_state["camera_captures"] = []
+            st.session_state["camera_active"] = False
             st.session_state["pending_nav"] = "Image Analysis"
             st.rerun()
 
@@ -610,7 +624,7 @@ if page == "Overview":
             </div>
             <div style="color:#91a7bc;line-height:1.8;margin-top:10px">
                 No analysis has been generated in this session yet.
-                Upload water images or capture multiple photos from your laptop camera
+                Upload water images or capture photos using the camera
                 to start detecting floaters and generating visual pollution reports.
             </div>
         </div>
@@ -634,23 +648,24 @@ elif page == "Image Analysis":
     <div class="section-kicker">WORKSPACE</div>
     <div class="section-heading">Upload or capture water imagery</div>
     <div class="section-sub">
-        Upload multiple files or capture 3–4+ photos from your laptop camera into a batch and compare VSPI scores.
+        Upload multiple files or capture 3–4+ photos into a batch and compare VSPI scores.
     </div>
     """, unsafe_allow_html=True)
 
     input_tab1, input_tab2 = st.tabs([
         "📁 Upload Images",
-        "📷 Laptop Camera (Multi-Photo Batch)"
+        "📷 Camera Batch"
     ])
 
     uploaded_files = []
+    camera_photo = None
 
     with input_tab1:
         uploaded_files = st.file_uploader(
             "Drop your images here or browse files",
-            type=["jpg", "jpeg", "png"],
+            type=["jpg", "jpeg", "png", "webp"],
             accept_multiple_files=True,
-            help="Upload JPG or PNG images. Multiple images can be analysed together."
+            help="Upload JPG, PNG, or WEBP images. Multiple images can be analysed together."
         ) or []
 
         if uploaded_files:
@@ -675,24 +690,43 @@ elif page == "Image Analysis":
     with input_tab2:
         st.markdown("""
         <div class="info-box" style="margin-bottom:14px">
-            <b>How to capture multiple photos (3–4+):</b><br>
-            1. Click <b>Take Photo</b> in the camera box below.<br>
-            2. Click <b>➕ Add Photo to Batch</b> to save it into your queue.<br>
-            3. Click <b>Clear photo</b> on the camera widget and capture the next angle/site — repeat for as many photos as you want!
+            <b>On-demand camera flow:</b><br>
+            1. Click <b>Turn On Camera</b> only when you are ready to capture photos.<br>
+            2. Click <b>➕ Add Photo to Batch</b> for each photo (3–4+ photos).<br>
+            3. Once you click <b>Run Pollution Analysis</b>, the camera automatically turns off.
         </div>
         """, unsafe_allow_html=True)
 
-        cam_col1, cam_col2 = st.columns([1.4, 1])
+        toggle_col1, toggle_col2 = st.columns([1, 1])
+        with toggle_col1:
+            if not st.session_state["camera_active"]:
+                if st.button("📷 Turn On Camera", use_container_width=True):
+                    st.session_state["camera_active"] = True
+                    st.rerun()
+            else:
+                if st.button("⏹️ Turn Off Camera", use_container_width=True):
+                    st.session_state["camera_active"] = False
+                    st.rerun()
 
-        with cam_col1:
-            camera_photo = st.camera_input(
-                "Capture water surface photo",
-                key=f"cam_widget_{st.session_state['cam_counter']}",
-                help="Take a photo and click 'Add Photo to Batch' to queue multiple captures."
-            )
+        with toggle_col2:
+            if st.button(
+                "🗑️ Clear Camera Batch",
+                use_container_width=True,
+                disabled=len(st.session_state["camera_captures"]) == 0
+            ):
+                st.session_state["camera_captures"] = []
+                st.rerun()
 
-            btn_col1, btn_col2 = st.columns(2)
-            with btn_col1:
+        if st.session_state["camera_active"]:
+            cam_col1, cam_col2 = st.columns([1.4, 1])
+
+            with cam_col1:
+                camera_photo = st.camera_input(
+                    "Capture water surface photo",
+                    key=f"cam_widget_{st.session_state['cam_counter']}",
+                    help="On mobile browsers, if live camera capture is blocked, use the Upload Images tab to pick photos directly from your phone camera."
+                )
+
                 if st.button(
                     "➕ Add Photo to Batch",
                     use_container_width=True,
@@ -707,37 +741,41 @@ elif page == "Image Analysis":
                     st.session_state["cam_counter"] += 1
                     st.rerun()
 
-            with btn_col2:
-                if st.button(
-                    "🗑️ Clear Camera Batch",
-                    use_container_width=True,
-                    disabled=len(st.session_state["camera_captures"]) == 0
-                ):
-                    st.session_state["camera_captures"] = []
-                    st.rerun()
+            with cam_col2:
+                captured_list = st.session_state["camera_captures"]
+                st.markdown(f"**Queued Camera Photos ({len(captured_list)})**")
 
-        with cam_col2:
-            captured_list = st.session_state["camera_captures"]
-            st.markdown(f"**Queued Camera Photos ({len(captured_list)})**")
+                if not captured_list:
+                    st.caption("No camera photos queued yet. Capture a photo and click 'Add Photo to Batch'.")
+                else:
+                    grid_cols = st.columns(2)
+                    for idx, item in enumerate(captured_list):
+                        with grid_cols[idx % 2]:
+                            st.image(
+                                item["bytes"],
+                                caption=f"#{idx + 1} · {item['name']}",
+                                use_container_width=True
+                            )
+                            if st.button(
+                                f"Remove #{idx + 1}",
+                                key=f"del_cam_{idx}",
+                                use_container_width=True
+                            ):
+                                st.session_state["camera_captures"].pop(idx)
+                                st.rerun()
+        else:
+            st.caption("Camera is off. Turn it on only when capturing photos.")
 
-            if not captured_list:
-                st.caption("No camera photos queued yet. Capture a photo and click 'Add Photo to Batch'.")
-            else:
-                grid_cols = st.columns(2)
-                for idx, item in enumerate(captured_list):
-                    with grid_cols[idx % 2]:
-                        st.image(
-                            item["bytes"],
-                            caption=f"#{idx + 1} · {item['name']}",
-                            use_container_width=True
-                        )
-                        if st.button(
-                            f"Remove #{idx + 1}",
-                            key=f"del_cam_{idx}",
-                            use_container_width=True
-                        ):
-                            st.session_state["camera_captures"].pop(idx)
-                            st.rerun()
+        if not st.session_state["camera_active"] and st.session_state["camera_captures"]:
+            st.markdown(f"**Queued Camera Photos Ready ({len(st.session_state['camera_captures'])})**")
+            q_cols = st.columns(min(4, len(st.session_state["camera_captures"])))
+            for idx, item in enumerate(st.session_state["camera_captures"][:4]):
+                with q_cols[idx]:
+                    st.image(
+                        item["bytes"],
+                        caption=f"#{idx + 1}",
+                        use_container_width=True
+                    )
 
     sources_to_process = []
     for f in uploaded_files:
@@ -746,7 +784,6 @@ elif page == "Image Analysis":
     for item in st.session_state["camera_captures"]:
         sources_to_process.append((io.BytesIO(item["bytes"]), item["name"]))
 
-    # Agar user ne photo click ki hai par 'Add Photo to Batch' dabana bhool gaya, toh usko bhi include kar lein
     if camera_photo is not None:
         current_bytes = camera_photo.getvalue()
         already_added = any(
@@ -762,6 +799,8 @@ elif page == "Image Analysis":
             f"Total inputs queued for analysis: {len(sources_to_process)} "
             f"({len(uploaded_files)} uploaded, {len(sources_to_process) - len(uploaded_files)} camera)"
         )
+    else:
+        st.caption("Select or upload images, or turn on camera to capture photos before running analysis.")
 
     analyse = st.button(
         "Run Pollution Analysis",
@@ -771,6 +810,10 @@ elif page == "Image Analysis":
     )
 
     if analyse and sources_to_process:
+        # Turn off camera after analysis starts so it stays off once done
+        st.session_state["camera_active"] = False
+        st.session_state["cam_counter"] += 1
+
         reports = []
         results_display = []
         progress = st.progress(0, text="Preparing image analysis...")
@@ -817,7 +860,7 @@ elif page == "Image Analysis":
             st.session_state["analysis_report"] = report_df
 
             st.success(
-                f"Analysis complete: {len(reports)} image(s) processed."
+                f"Analysis complete: {len(reports)} image(s) processed. Camera is now off."
             )
 
     results_display = st.session_state.get("analysis_results", [])
@@ -1041,7 +1084,7 @@ elif page == "Project Methodology":
     """, unsafe_allow_html=True)
 
     steps = [
-        ("01", "Image acquisition", "Upload multiple water-surface images or capture a batch directly from laptop camera."),
+        ("01", "Image acquisition", "Upload multiple water-surface images or capture a batch on demand."),
         ("02", "YOLO detection", "The trained model predicts objects belonging to the floater class."),
         ("03", "Coverage estimation", "Detected bounding boxes are combined to estimate image-pixel coverage."),
         ("04", "Hotspot visualization", "Detection locations and confidence values are used to create a visual heatmap."),
